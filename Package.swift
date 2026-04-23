@@ -16,6 +16,11 @@ let package = Package(
         .executableTarget(
             name: "MaxchangeRate",
             path: "Sources/maxchange-rate"
+        ),
+        .testTarget(
+            name: "MaxchangeRateTests",
+            dependencies: ["MaxchangeRate"],
+            path: "Tests/MaxchangeRateTests"
         )
     ]
 )

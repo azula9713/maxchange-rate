@@ -169,7 +169,7 @@ struct MenuBarContentView: View {
     }
 }
 
-struct BankRate {
+struct BankRate: Equatable {
     let currencyCode: String
     let currencyName: String
     let ttBuying: Decimal
@@ -199,25 +199,7 @@ struct SampathRateService {
                     throw RateServiceError.invalidResponse
                 }
 
-                let payload = try JSONDecoder().decode(ExchangeRatesResponse.self, from: data)
-
-                guard payload.success else {
-                    throw RateServiceError.unsuccessfulPayload
-                }
-
-                guard let row = payload.data.first(where: { $0.currencyCode == "GBP" }) else {
-                    throw RateServiceError.gbpRateMissing
-                }
-
-                return try BankRate(
-                    currencyCode: row.currencyCode,
-                    currencyName: row.currencyName,
-                    ttBuying: parseDecimal(row.ttBuying),
-                    ttSelling: parseDecimal(row.ttSelling),
-                    odBuying: parseDecimal(row.odBuying),
-                    rateTimestamp: row.rateTimestamp,
-                    description: payload.description
-                )
+                return try parseRate(from: data)
             } catch {
                 lastError = error
 
@@ -234,6 +216,28 @@ struct SampathRateService {
         }
 
         throw lastError ?? RateServiceError.invalidResponse
+    }
+
+    func parseRate(from data: Data) throws -> BankRate {
+        let payload = try JSONDecoder().decode(ExchangeRatesResponse.self, from: data)
+
+        guard payload.success else {
+            throw RateServiceError.unsuccessfulPayload
+        }
+
+        guard let row = payload.data.first(where: { $0.currencyCode == "GBP" }) else {
+            throw RateServiceError.gbpRateMissing
+        }
+
+        return try BankRate(
+            currencyCode: row.currencyCode,
+            currencyName: row.currencyName,
+            ttBuying: parseDecimal(row.ttBuying),
+            ttSelling: parseDecimal(row.ttSelling),
+            odBuying: parseDecimal(row.odBuying),
+            rateTimestamp: row.rateTimestamp,
+            description: payload.description
+        )
     }
 
     private func parseDecimal(_ value: String) throws -> Decimal {
@@ -302,7 +306,7 @@ struct ExchangeRateRow: Decodable {
     }
 }
 
-enum RateServiceError: LocalizedError {
+enum RateServiceError: LocalizedError, Equatable {
     case invalidResponse
     case unsuccessfulPayload
     case gbpRateMissing
