@@ -19,9 +19,9 @@ Releases ship as a zipped `.app` bundle for macOS.
 3. Drag `maxchange-rate.app` into `/Applications`.
 4. Launch it.
 
-Because GitHub releases are not App Store distributions, the app may appear as an unsigned download unless you later add Developer ID signing and notarization.
+Because GitHub releases are not App Store distributions, the app is packaged with ad-hoc signing only unless you later add Developer ID signing and notarization.
 
-If macOS blocks first launch:
+If macOS blocks first launch as an unidentified developer:
 
 1. Right-click `maxchange-rate.app`.
 2. Choose `Open`.

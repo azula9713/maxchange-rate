@@ -81,6 +81,13 @@ PLIST
 printf 'APPL????' > "${CONTENTS_DIR}/PkgInfo"
 plutil -lint "${CONTENTS_DIR}/Info.plist"
 
+# Clear extended attributes before signing so the release artifact is reproducible.
+xattr -cr "${APP_DIR}" || true
+
+# Ad-hoc sign the assembled app bundle so Gatekeeper sees a structurally valid app.
+codesign --force --deep --sign - "${APP_DIR}"
+codesign --verify --deep --strict --verbose=2 "${APP_DIR}"
+
 ditto -c -k --sequesterRsrc --keepParent "${APP_DIR}" "${ZIP_PATH}"
 
 shasum -a 256 "${ZIP_PATH}" > "${DIST_DIR}/SHA256SUMS.txt"
