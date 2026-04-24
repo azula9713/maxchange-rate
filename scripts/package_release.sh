@@ -21,7 +21,7 @@ ZIP_PATH="${DIST_DIR}/${APP_NAME}-macos.zip"
 rm -rf "${DIST_DIR}"
 mkdir -p "${MACOS_DIR}" "${RESOURCES_DIR}" "${ICONSET_DIR}"
 
-swift build -c release
+swift build -c release -Xswiftc -Xfrontend -Xswiftc -disable-round-trip-debug-types
 BIN_DIR="$(swift build -c release --show-bin-path)"
 
 cp "${BIN_DIR}/${EXECUTABLE_NAME}" "${MACOS_DIR}/${EXECUTABLE_NAME}"
