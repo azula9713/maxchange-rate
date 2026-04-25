@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/MaxchangeRate.Core/MaxchangeRate.Core.csproj" />
+    <Project Path="src/MaxchangeRate.Desktop/MaxchangeRate.Desktop.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="Tests/MaxchangeRate.Core.Tests/MaxchangeRate.Core.Tests.csproj" />
+  </Folder>
+</Solution>

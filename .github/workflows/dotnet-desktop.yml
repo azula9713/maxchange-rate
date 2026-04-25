@@ -1,0 +1,67 @@
+name: Cross-platform .NET desktop
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-test:
+    name: Build and test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os:
+          - macos-15
+          - ubuntu-24.04
+          - windows-latest
+
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v5
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Restore
+        run: dotnet restore MaxchangeRate.slnx
+
+      - name: Build
+        run: dotnet build MaxchangeRate.slnx --configuration Release --no-restore
+
+      - name: Test
+        run: dotnet test MaxchangeRate.slnx --configuration Release --no-build
+
+  publish:
+    name: Publish desktop artifacts
+    runs-on: macos-15
+    needs: build-test
+    if: github.event_name == 'workflow_dispatch'
+
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v5
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Publish self-contained builds
+        run: scripts/package_dotnet_desktop.sh
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: maxchange-rate-dotnet-desktop
+          path: |
+            dist/dotnet/*.tar.gz
+            dist/dotnet/*.zip

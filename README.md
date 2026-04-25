@@ -1,70 +1,70 @@
 # maxchange-rate
 
-`maxchange-rate` is a lightweight macOS menu bar app for watching Sampath Bank's GBP `T/T Buying` exchange rate.
+`maxchange-rate` is a lightweight cross-platform tray app for watching Sampath Bank's GBP `T/T Buying` exchange rate.
 
 ## Features
 
-- Shows `icon + value` in the menu bar using 2 decimals.
-- Shows the exact fetched value in the expanded menu.
+- Shows the latest GBP buying rate in the tray tooltip/menu.
+- Shows the GBP buying rate directly in the macOS menu bar.
+- Shows the exact fetched value in the tray menu.
 - Fetches data from Sampath's public endpoint: `https://www.sampath.lk/api/exchange-rates`
 - Refreshes on launch, every 4 hours, and on demand from the menu.
 - Retries slow or transient network failures before surfacing an error.
 
 ## Install From GitHub Releases
 
-Releases ship as a zipped `.app` bundle for macOS.
-
-1. Download `maxchange-rate-macos.zip` from the latest GitHub Release.
-2. Unzip it to get `maxchange-rate.app`.
-3. Drag `maxchange-rate.app` into `/Applications`.
-4. Launch it.
-
-Because GitHub releases are not App Store distributions, the app is packaged with ad-hoc signing only unless you later add Developer ID signing and notarization.
-
-If macOS blocks first launch as an unidentified developer:
-
-1. Right-click `maxchange-rate.app`.
-2. Choose `Open`.
-3. Confirm the prompt once.
-
-If Gatekeeper still keeps the quarantine flag attached, you can remove it manually:
-
-```bash
-xattr -dr com.apple.quarantine /Applications/maxchange-rate.app
-```
+Releases can ship self-contained Avalonia/.NET builds for macOS, Windows, and Linux. The packaging script writes archives into `dist/dotnet/`.
 
 ## Build Locally
 
 ### Run in development
 
 ```bash
-swift run
+dotnet run --project src/MaxchangeRate.Desktop
 ```
 
-### Package a release `.app`
+If `dotnet` is not installed globally, install a local .NET SDK into `.dotnet/`:
 
 ```bash
-chmod +x scripts/package_release.sh
-scripts/package_release.sh
+curl -fsSL https://dot.net/v1/dotnet-install.sh -o /tmp/dotnet-install.sh
+bash /tmp/dotnet-install.sh --channel 10.0 --install-dir .dotnet
+DOTNET_ROOT="$PWD/.dotnet" PATH="$PWD/.dotnet:$PATH" dotnet run --project src/MaxchangeRate.Desktop
 ```
 
-That script builds a release executable, wraps it in a real macOS `.app` bundle, and writes these artifacts into `dist/`:
+### Test
 
-- `maxchange-rate.app`
-- `maxchange-rate-macos.zip`
-- `SHA256SUMS.txt`
+```bash
+dotnet test MaxchangeRate.slnx
+```
+
+### Package cross-platform builds
+
+```bash
+scripts/package_dotnet_desktop.sh
+```
+
+By default this publishes self-contained builds for:
+
+- `osx-arm64`
+- `linux-x64`
+- `win-x64`
+
+You can pass specific runtime IDs:
+
+```bash
+scripts/package_dotnet_desktop.sh linux-x64 win-x64
+```
 
 ## GitHub Releases Automation
 
-This repo includes a GitHub Actions workflow that:
+This repo includes a GitHub Actions workflow for the Avalonia/.NET app that:
 
-- runs `swift test`
-- builds the release `.app`
-- zips it for distribution
-- uploads the release zip and checksum file when you push a tag like `v0.1.0`
+- restores dependencies
+- builds on macOS, Windows, and Ubuntu
+- runs the .NET test suite
+- can publish self-contained desktop artifacts when manually dispatched
 
 ## Current Limitations
 
-- The GitHub release artifact is a direct-download Mac app, not a Mac App Store build.
-- The release flow currently packages a zipped `.app`, not a `.dmg`.
-- Without Developer ID signing and notarization, first launch may require the manual Gatekeeper override above.
+- The app uses a native macOS status item for the menu-bar value and Avalonia's portable tray/app indicator model on Windows and Linux.
+- Linux tray support depends on the desktop environment. Ubuntu GNOME may require AppIndicator support to show tray icons.
